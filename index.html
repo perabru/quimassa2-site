@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuiMassa 2 — Análise inteligente de reações químicas</title>
+  <meta name="description" content="Site promocional do aplicativo QuiMassa 2, um laboratório inteligente para monitoramento cinético de reações químicas por visão computacional." />
+  <style>
+    :root {
+      --roxo-escuro: #210a3d;
+      --roxo: #5d2fd4;
+      --roxo-claro: #9b6dff;
+      --lilas: #f3edff;
+      --verde: #30d17d;
+      --verde-escuro: #11834b;
+      --laranja: #ffb45c;
+      --texto: #23172f;
+      --muted: #776c86;
+      --card: rgba(255,255,255,0.84);
+      --border: rgba(255,255,255,0.42);
+      --shadow: 0 24px 80px rgba(48, 16, 91, 0.22);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at 10% 10%, rgba(155,109,255,.28), transparent 28%),
+        radial-gradient(circle at 90% 5%, rgba(48,209,125,.18), transparent 22%),
+        radial-gradient(circle at 80% 75%, rgba(255,180,92,.22), transparent 25%),
+        linear-gradient(135deg, #fbf8ff 0%, #eef4ff 45%, #fff8ef 100%);
+      color: var(--texto);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .orb {
+      position: fixed;
+      width: 360px;
+      height: 360px;
+      border-radius: 999px;
+      filter: blur(55px);
+      opacity: .35;
+      z-index: -1;
+      animation: float 8s ease-in-out infinite alternate;
+    }
+
+    .orb.one { background: #7d4dff; top: -80px; left: -90px; }
+    .orb.two { background: #30d17d; bottom: 30px; right: -120px; animation-delay: 1s; }
+    .orb.three { background: #ffb45c; top: 45%; left: 55%; animation-delay: 2s; }
+
+    @keyframes float {
+      from { transform: translateY(0) scale(1); }
+      to { transform: translateY(32px) scale(1.06); }
+    }
+
+    .container {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+    }
+
+    header {
+      padding: 24px 0;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(18px);
+      background: rgba(255, 255, 255, 0.44);
+      border-bottom: 1px solid rgba(255,255,255,.5);
+    }
+
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      color: var(--roxo-escuro);
+      font-size: 1.25rem;
+    }
+
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 14px;
+      color: #fff;
+      background: linear-gradient(135deg, var(--roxo), var(--roxo-claro));
+      box-shadow: 0 12px 30px rgba(93,47,212,.28);
+      font-weight: 900;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .nav-links a {
+      color: #4f435d;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: .95rem;
+    }
+
+    .nav-links a:hover { color: var(--roxo); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      border: 0;
+      text-decoration: none;
+      border-radius: 999px;
+      padding: 14px 20px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      cursor: pointer;
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+    .btn:hover { transform: translateY(-2px); }
+
+    .btn-primary {
+      color: #fff;
+      background: linear-gradient(135deg, var(--verde), #15b86a);
+      box-shadow: 0 16px 36px rgba(48,209,125,.32);
+    }
+
+    .btn-secondary {
+      color: var(--roxo-escuro);
+      background: rgba(255,255,255,.78);
+      border: 1px solid rgba(93,47,212,.12);
+      box-shadow: 0 12px 28px rgba(70, 36, 118, .12);
+    }
+
+    .hero {
+      padding: 72px 0 48px;
+      display: grid;
+      grid-template-columns: 1.08fr .92fr;
+      gap: 44px;
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--verde-escuro);
+      background: rgba(48,209,125,.14);
+      border: 1px solid rgba(48,209,125,.26);
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: .88rem;
+      margin-bottom: 18px;
+    }
+
+    .pulse {
+      width: 9px;
+      height: 9px;
+      background: var(--verde);
+      border-radius: 999px;
+      box-shadow: 0 0 0 0 rgba(48,209,125,.7);
+      animation: pulse 1.6s infinite;
+    }
+
+    @keyframes pulse {
+      70% { box-shadow: 0 0 0 12px rgba(48,209,125,0); }
+      100% { box-shadow: 0 0 0 0 rgba(48,209,125,0); }
+    }
+
+    h1 {
+      font-size: clamp(2.9rem, 7vw, 6.4rem);
+      line-height: .92;
+      letter-spacing: -0.08em;
+      color: var(--roxo-escuro);
+      max-width: 780px;
+    }
+
+    .gradient-text {
+      background: linear-gradient(135deg, var(--roxo), var(--roxo-claro), #ff8fbd);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero p {
+      margin-top: 22px;
+      color: var(--muted);
+      font-size: 1.16rem;
+      line-height: 1.7;
+      max-width: 690px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 30px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 34px;
+      max-width: 720px;
+    }
+
+    .stat {
+      padding: 18px;
+      border-radius: 24px;
+      background: rgba(255,255,255,.62);
+      border: 1px solid rgba(255,255,255,.62);
+      box-shadow: 0 18px 40px rgba(43, 23, 80, .08);
+    }
+
+    .stat strong {
+      display: block;
+      color: var(--roxo-escuro);
+      font-size: 1.5rem;
+      letter-spacing: -0.05em;
+    }
+
+    .stat span {
+      display: block;
+      margin-top: 3px;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: .9rem;
+    }
+
+    .phone-wrap {
+      position: relative;
+      display: grid;
+      place-items: center;
+    }
+
+    .phone {
+      width: min(430px, 100%);
+      min-height: 720px;
+      border-radius: 46px;
+      padding: 18px;
+      background: linear-gradient(160deg, #1d0f32, #3a1b70);
+      box-shadow: 0 44px 100px rgba(33,10,61,.38);
+      border: 1px solid rgba(255,255,255,.2);
+      transform: rotate(1deg);
+    }
+
+    .screen {
+      min-height: 684px;
+      border-radius: 34px;
+      overflow: hidden;
+      background: linear-gradient(135deg, #f7f2ff, #fff);
+      padding: 18px;
+      position: relative;
+    }
+
+    .notch {
+      width: 96px;
+      height: 24px;
+      background: #1d0f32;
+      border-radius: 0 0 18px 18px;
+      position: absolute;
+      top: 0;
+      left: calc(50% - 48px);
+    }
+
+    .app-top {
+      margin-top: 18px;
+      padding: 20px;
+      border-radius: 28px;
+      color: #fff;
+      background: linear-gradient(135deg, var(--roxo), var(--roxo-claro));
+    }
+
+    .app-top h3 { font-size: 1.5rem; letter-spacing: -0.05em; }
+    .app-top p { margin-top: 7px; color: #efe8ff; font-size: .92rem; line-height: 1.4; }
+
+    .camera-card {
+      height: 225px;
+      border-radius: 28px;
+      background:
+        linear-gradient(rgba(0,0,0,.15), rgba(0,0,0,.32)),
+        radial-gradient(circle at 50% 46%, rgba(48,209,125,.38), transparent 20%),
+        linear-gradient(135deg, #14101c, #2d2340);
+      margin-top: 14px;
+      position: relative;
+      overflow: hidden;
+      border: 3px solid #fff;
+    }
+
+    .roi {
+      width: 118px;
+      height: 118px;
+      border: 3px solid #fff;
+      border-radius: 20px;
+      position: absolute;
+      inset: 50% auto auto 50%;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 0 0 999px rgba(255,255,255,.04), 0 0 32px rgba(48,209,125,.32);
+    }
+
+    .live-badge {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      color: #fff;
+      background: rgba(0,0,0,.38);
+      padding: 7px 10px;
+      border-radius: 999px;
+      font-size: .78rem;
+      font-weight: 900;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .mini {
+      padding: 14px;
+      border-radius: 22px;
+      background: #fff;
+      box-shadow: 0 12px 24px rgba(43, 23, 80, .08);
+    }
+
+    .mini small { color: var(--muted); font-weight: 800; }
+    .mini strong { display: block; margin-top: 6px; font-size: 1.1rem; color: var(--roxo-escuro); }
+
+    .chart-preview {
+      margin-top: 14px;
+      height: 120px;
+      border-radius: 24px;
+      background: #fff;
+      box-shadow: 0 12px 24px rgba(43, 23, 80, .08);
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      padding: 18px;
+    }
+
+    .bar {
+      flex: 1;
+      border-radius: 999px 999px 6px 6px;
+      background: linear-gradient(180deg, var(--roxo-claro), var(--roxo));
+      min-height: 18px;
+    }
+
+    .qr-float {
+      position: absolute;
+      right: -4px;
+      bottom: 54px;
+      width: 190px;
+      padding: 14px;
+      border-radius: 30px;
+      background: rgba(255,255,255,.88);
+      border: 1px solid rgba(255,255,255,.7);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(16px);
+      transform: rotate(-4deg);
+    }
+
+    .qr-float img {
+      width: 100%;
+      display: block;
+      border-radius: 18px;
+    }
+
+    .qr-float span {
+      display: block;
+      text-align: center;
+      color: var(--roxo-escuro);
+      font-weight: 900;
+      margin-top: 10px;
+      font-size: .84rem;
+    }
+
+    section { padding: 56px 0; }
+
+    .section-title {
+      text-align: center;
+      max-width: 760px;
+      margin: 0 auto 34px;
+    }
+
+    .section-title h2 {
+      color: var(--roxo-escuro);
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      line-height: 1;
+      letter-spacing: -0.07em;
+    }
+
+    .section-title p {
+      color: var(--muted);
+      margin-top: 14px;
+      font-size: 1.05rem;
+      line-height: 1.7;
+    }
+
+    .features {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .feature {
+      padding: 26px;
+      border-radius: 30px;
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,.7);
+      box-shadow: 0 22px 55px rgba(43, 23, 80, .1);
+      backdrop-filter: blur(14px);
+      min-height: 230px;
+    }
+
+    .icon {
+      width: 54px;
+      height: 54px;
+      display: grid;
+      place-items: center;
+      border-radius: 18px;
+      background: linear-gradient(135deg, var(--roxo), var(--roxo-claro));
+      color: #fff;
+      font-size: 1.5rem;
+      box-shadow: 0 14px 30px rgba(93,47,212,.22);
+    }
+
+    .feature h3 {
+      margin-top: 18px;
+      color: var(--roxo-escuro);
+      font-size: 1.35rem;
+      letter-spacing: -0.04em;
+    }
+
+    .feature p {
+      margin-top: 10px;
+      color: var(--muted);
+      line-height: 1.65;
+      font-weight: 520;
+    }
+
+    .showcase {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+      align-items: stretch;
+    }
+
+    .panel {
+      padding: 30px;
+      border-radius: 34px;
+      background: rgba(255,255,255,.78);
+      border: 1px solid rgba(255,255,255,.7);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(16px);
+    }
+
+    .panel h3 {
+      font-size: 1.8rem;
+      color: var(--roxo-escuro);
+      letter-spacing: -0.05em;
+    }
+
+    .panel p, .panel li {
+      color: var(--muted);
+      line-height: 1.75;
+      font-size: 1.02rem;
+    }
+
+    .panel ul {
+      margin-top: 16px;
+      list-style: none;
+      display: grid;
+      gap: 12px;
+    }
+
+    .panel li {
+      padding: 14px 16px;
+      border-radius: 18px;
+      background: rgba(93,47,212,.07);
+      border: 1px solid rgba(93,47,212,.09);
+    }
+
+    .big-qr {
+      display: grid;
+      grid-template-columns: .85fr 1.15fr;
+      align-items: center;
+      gap: 28px;
+      padding: 34px;
+      border-radius: 40px;
+      color: #fff;
+      background: linear-gradient(135deg, var(--roxo-escuro), var(--roxo), var(--roxo-claro));
+      box-shadow: 0 36px 90px rgba(33, 10, 61, .3);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .big-qr:before {
+      content: "";
+      position: absolute;
+      width: 320px;
+      height: 320px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.12);
+      right: -120px;
+      top: -120px;
+    }
+
+    .qr-box {
+      background: #fff;
+      padding: 18px;
+      border-radius: 34px;
+      position: relative;
+      z-index: 1;
+      box-shadow: 0 25px 60px rgba(0,0,0,.2);
+    }
+
+    .qr-box img {
+      width: 100%;
+      border-radius: 22px;
+      display: block;
+    }
+
+    .big-qr h2 {
+      font-size: clamp(2rem, 5vw, 4rem);
+      line-height: 1;
+      letter-spacing: -0.07em;
+      position: relative;
+      z-index: 1;
+    }
+
+    .big-qr p {
+      margin-top: 16px;
+      color: #efe8ff;
+      font-size: 1.1rem;
+      line-height: 1.7;
+      position: relative;
+      z-index: 1;
+    }
+
+    footer {
+      padding: 34px 0 48px;
+      color: var(--muted);
+      text-align: center;
+      font-weight: 700;
+    }
+
+    @media (max-width: 920px) {
+      .hero, .showcase, .big-qr { grid-template-columns: 1fr; }
+      .features { grid-template-columns: 1fr 1fr; }
+      .qr-float { position: static; transform: none; width: 220px; margin: 20px auto 0; }
+      .phone { min-height: auto; }
+      .screen { min-height: 640px; }
+    }
+
+    @media (max-width: 640px) {
+      .nav-links a { display: none; }
+      .features, .stats { grid-template-columns: 1fr; }
+      .hero { padding-top: 46px; }
+      .phone { border-radius: 34px; padding: 12px; }
+      .screen { border-radius: 26px; }
+      .big-qr { padding: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="orb one"></div>
+  <div class="orb two"></div>
+  <div class="orb three"></div>
+
+  <header>
+    <div class="container">
+      <nav>
+        <div class="brand">
+          <div class="brand-mark">Q2</div>
+          <span>QuiMassa 2</span>
+        </div>
+        <div class="nav-links">
+          <a href="#recursos">Recursos</a>
+          <a href="#tecnologia">Tecnologia</a>
+          <a href="#qrcode">QR Code</a>
+          <a class="btn btn-primary" href="#qrcode">Acessar app</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="container hero">
+      <div>
+        <div class="eyebrow"><span class="pulse"></span> Monitoramento químico inteligente</div>
+        <h1>Veja a reação <span class="gradient-text">acontecer</span> em tempo real.</h1>
+        <p>
+          O QuiMassa 2 transforma a câmera do celular em uma estação de análise cinética: detecta mudança de cor automaticamente, calcula ΔE, estima velocidade da reação, gera gráfico e registra tudo no Firebase.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#qrcode">Escanear QR Code</a>
+          <a class="btn btn-secondary" href="#recursos">Conhecer recursos</a>
+        </div>
+        <div class="stats">
+          <div class="stat"><strong>ΔE</strong><span>mudança de cor</span></div>
+          <div class="stat"><strong>LAB</strong><span>visão computacional</span></div>
+          <div class="stat"><strong>Firebase</strong><span>histórico salvo</span></div>
+        </div>
+      </div>
+
+      <div class="phone-wrap">
+        <div class="phone">
+          <div class="screen">
+            <div class="notch"></div>
+            <div class="app-top">
+              <h3>QuiMassa 2</h3>
+              <p>Laboratório inteligente de análise por cor</p>
+            </div>
+            <div class="camera-card">
+              <span class="live-badge">● análise em tempo real</span>
+              <div class="roi"></div>
+            </div>
+            <div class="metric-grid">
+              <div class="mini"><small>Cronômetro</small><strong>00:18</strong></div>
+              <div class="mini"><small>Chance</small><strong>87%</strong></div>
+              <div class="mini"><small>ΔE</small><strong>14.82</strong></div>
+              <div class="mini"><small>Velocidade</small><strong>0.318/s</strong></div>
+            </div>
+            <div class="chart-preview" aria-label="Prévia de gráfico">
+              <div class="bar" style="height: 24px"></div>
+              <div class="bar" style="height: 36px"></div>
+              <div class="bar" style="height: 48px"></div>
+              <div class="bar" style="height: 66px"></div>
+              <div class="bar" style="height: 82px"></div>
+              <div class="bar" style="height: 104px"></div>
+              <div class="bar" style="height: 88px"></div>
+            </div>
+          </div>
+        </div>
+        <div class="qr-float">
+          <img src="assets/qrcode.jpg" alt="QR Code do QuiMassa 2" />
+          <span>Escaneie para acessar</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="recursos" class="container">
+      <div class="section-title">
+        <h2>Um app bonito, didático e poderoso para o laboratório.</h2>
+        <p>Feito para transformar experimentos de reação química em dados visuais, gráficos e históricos fáceis de apresentar.</p>
+      </div>
+      <div class="features">
+        <article class="feature">
+          <div class="icon">🎥</div>
+          <h3>Detecção automática</h3>
+          <p>O app calibra a cor inicial e só começa a contagem quando percebe mudança real na amostra.</p>
+        </article>
+        <article class="feature">
+          <div class="icon">📈</div>
+          <h3>Gráfico cinético</h3>
+          <p>Acompanhe a evolução da mudança de cor em tempo real por meio de um gráfico ΔE x tempo.</p>
+        </article>
+        <article class="feature">
+          <div class="icon">🧪</div>
+          <h3>Velocidade da reação</h3>
+          <p>Calcula a taxa de variação da cor e indica o comportamento da reação ao longo do experimento.</p>
+        </article>
+        <article class="feature">
+          <div class="icon">🌡️</div>
+          <h3>Temperatura</h3>
+          <p>Permite registrar a temperatura experimental e gerar alertas caso fique fora do padrão.</p>
+        </article>
+        <article class="feature">
+          <div class="icon">☁️</div>
+          <h3>Firebase</h3>
+          <p>Salva medições, estados, alertas e histórico no Realtime Database para consulta posterior.</p>
+        </article>
+        <article class="feature">
+          <div class="icon">✅</div>
+          <h3>Chance estimada</h3>
+          <p>Mostra uma porcentagem de chance da reação ter acontecido com base em ΔE e velocidade.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="tecnologia" class="container">
+      <div class="showcase">
+        <div class="panel">
+          <h3>Como o QuiMassa 2 funciona?</h3>
+          <p>Ele usa visão computacional para comparar a cor inicial da amostra com a cor medida durante o experimento. Quando a mudança passa do limiar configurado, a reação é detectada automaticamente.</p>
+          <ul>
+            <li><strong>1.</strong> Calibração da cor inicial.</li>
+            <li><strong>2.</strong> Detecção automática da mudança de cor.</li>
+            <li><strong>3.</strong> Cálculo do ΔE e da velocidade.</li>
+            <li><strong>4.</strong> Registro do histórico no Firebase.</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h3>Ideal para apresentações e projetos.</h3>
+          <p>O aplicativo é perfeito para demonstrar conceitos de cinética química, reações colorimétricas, análise por imagem, banco de dados em nuvem e desenvolvimento mobile com Kotlin.</p>
+          <ul>
+            <li>Interface moderna para demonstração em sala.</li>
+            <li>Dados salvos para análise posterior.</li>
+            <li>Histórico com chance da reação ter ocorrido.</li>
+            <li>Aplicação prática de OpenCV no Android.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="qrcode" class="container">
+      <div class="big-qr">
+        <div class="qr-box">
+          <img src="assets/qrcode.jpg" alt="QR Code para acessar o QuiMassa 2" />
+        </div>
+        <div>
+          <h2>Escaneie e acesse o QuiMassa 2.</h2>
+          <p>Use o QR Code para abrir o projeto, baixar o aplicativo ou compartilhar a solução promocional com alunos, avaliadores e visitantes.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="assets/qrcode.jpg" download>Baixar QR Code</a>
+            <a class="btn btn-secondary" href="#recursos">Ver recursos</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container">
+    QuiMassa 2 — Análise cinética por cor, visão computacional e Firebase.
+  </footer>
+</body>
+</html>
